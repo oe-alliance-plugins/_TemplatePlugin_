@@ -21,7 +21,7 @@ config.plugins.__PLUGIN_NAME__.timeout = ConfigNumber(default=30)
 
 class __PLUGIN_NAME__Setup(Setup):
 	def __init__(self, session):
-		Setup.__init__(self, session, "__PLUGIN_NAME__", plugin="Extensions/__PLUGIN_NAME__")
+		Setup.__init__(self, session, "__PLUGIN_NAME__", plugin="__PLUGIN_TYPE__/__PLUGIN_NAME__")
 
 	def keySave(self):
 		config.plugins.__PLUGIN_NAME__.save()
@@ -97,7 +97,7 @@ def Plugins(**kwargs):
 		PluginDescriptor(
 			name=PLUGIN_NAME,
 			description=_("__PLUGIN_NAME__ description"),
-			icon=resolveFilename(SCOPE_CURRENT_PLUGIN, "Extensions/__PLUGIN_NAME__/plugin.png"),
+			icon=resolveFilename(SCOPE_CURRENT_PLUGIN, "__PLUGIN_TYPE__/__PLUGIN_NAME__/plugin.png"),
 			where=PluginDescriptor.WHERE_PLUGINMENU,
 			fnc=main,
 		),

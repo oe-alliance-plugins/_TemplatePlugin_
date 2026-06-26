@@ -2,7 +2,7 @@
 
 # <p align="center">__PLUGIN_NAME__ Plugin for Enigma2 (E²) ![GitHub repo size](https://img.shields.io/github/repo-size/oe-alliance-plugins/__PLUGIN_NAME__.svg)</p>
 
-**extenstions-__PLUGIN_NAME_LOWER__**
+**__PLUGIN_TYPE_LOWER__-__PLUGIN_NAME_LOWER__**
 
 
 ## Github status

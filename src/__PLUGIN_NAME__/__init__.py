@@ -7,7 +7,7 @@ from Components.Language import language
 from Tools.Directories import resolveFilename, SCOPE_PLUGINS
 
 PluginLanguageDomain = "__PLUGIN_NAME__"
-PLUGINPATH = resolveFilename(SCOPE_PLUGINS, f"Extensions/{PluginLanguageDomain}/")
+PLUGINPATH = resolveFilename(SCOPE_PLUGINS, f"__PLUGIN_TYPE__/{PluginLanguageDomain}/")
 
 
 def localeInit():
