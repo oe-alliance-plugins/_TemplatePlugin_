@@ -5,7 +5,7 @@
 ## Quick start — run the generator script
 
 ```bash
-./create_plugin.sh
+python create_plugin.py
 ```
 
 The script asks for the plugin name and type (Extensions / SystemPlugins), then copies the
