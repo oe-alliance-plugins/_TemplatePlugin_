@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 TEMPLATE_DIR = Path(__file__).resolve().parent
-TEXT_SUFFIXES = {".py", ".toml", ".md", ".pot", ".po", ".sh", ".yml", ".yaml", ".cfg"}
+TEXT_SUFFIXES = {".py", ".toml", ".md", ".pot", ".po", ".sh", ".yml", ".yaml", ".cfg", ".xml"}
 IGNORE_DIRS = {".git", ".ruff_cache"}
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -60,16 +60,27 @@ def main():
         plugin_type = "Extensions"
         plugin_type_lower = "extensions"
 
-    # 3. Destination directory
+    # 3. Description, also used inside of "..." in the sources
+    print()
+    plugin_description = ask("Description (one sentence in English, what the plugin does)", default=f"{plugin_name} plugin for Enigma2")
+    plugin_description = plugin_description.replace("\\", "/").replace('"', "'")
+
+    # 4. Author
+    print()
+    plugin_author = ask("Author (for the credits in README.md)", default="OE-Alliance")
+
+    # 5. Destination directory
     default_dest = TEMPLATE_DIR.parent / plugin_name
     print()
     raw_dest = ask("Destination directory", default=str(default_dest))
     dest_dir = Path(raw_dest).expanduser().resolve()
 
-    # 4. Confirm
+    # 6. Confirm
     print()
     print(f"  Name : {plugin_name}  (package suffix: {plugin_name_lower})")
     print(f"  Type : {plugin_type}")
+    print(f"  Text : {plugin_description}")
+    print(f"  By   : {plugin_author}")
     print(f"  Dir  : {dest_dir}")
     print()
     if not confirm("Proceed?"):
@@ -79,7 +90,7 @@ def main():
     if dest_dir.exists():
         sys.exit(f"Error: '{dest_dir}' already exists.")
 
-    # 5. Copy template (skip .git, .ruff_cache, this script)
+    # 7. Copy template (skip .git, .ruff_cache, this script)
     def ignore(src, names):
         ignored = set()
         for name in names:
@@ -89,22 +100,24 @@ def main():
 
     shutil.copytree(TEMPLATE_DIR, dest_dir, ignore=ignore)
 
-    # 6. Rename src/__PLUGIN_NAME__ directory
+    # 8. Rename src/__PLUGIN_NAME__ directory
     old_src = dest_dir / "src" / "__PLUGIN_NAME__"
     new_src = dest_dir / "src" / plugin_name
     old_src.rename(new_src)
 
-    # 7. Rename .pot file
+    # 9. Rename .pot file
     old_pot = new_src / "locale" / "__PLUGIN_NAME__.pot"
     new_pot = new_src / "locale" / f"{plugin_name}.pot"
     old_pot.rename(new_pot)
 
-    # 8. Replace placeholders in all text files
+    # 10. Replace placeholders in all text files
     replacements = [
         ("__PLUGIN_TYPE_LOWER__", plugin_type_lower),
         ("__PLUGIN_TYPE__",       plugin_type),
         ("__PLUGIN_NAME_LOWER__", plugin_name_lower),
         ("__PLUGIN_NAME__",       plugin_name),
+        ("__PLUGIN_AUTHOR__",     plugin_author),
+        ("__PLUGIN_DESCRIPTION__", plugin_description),
     ]
 
     for path in dest_dir.rglob("*"):
@@ -113,7 +126,7 @@ def main():
                 text = path.read_text(encoding="utf-8")
                 for placeholder, value in replacements:
                     text = text.replace(placeholder, value)
-                path.write_text(text, encoding="utf-8")
+                path.write_bytes(text.encode("utf-8"))  # LF, also on Windows
             except (UnicodeDecodeError, PermissionError):
                 pass
 
@@ -122,10 +135,10 @@ def main():
     print(f"  {dest_dir}")
     print()
     print("Next steps:")
-    print(f"  1. cd into the directory and run: git init && git add . && git commit -m 'Initial commit from template'")
-    print(f"  2. Create src/{plugin_name}/setup.xml with your config entries")
+    print("  1. cd into the directory and run: git init && git add . && git commit -m 'Initial commit from template'")
+    print(f"  2. Adjust src/{plugin_name}/setup.xml to your config entries")
     print(f"  3. Adjust Plugins() descriptor in src/{plugin_name}/plugin.py")
-    print(f"  4. See TODO.md for the remaining manual steps")
+    print("  4. See TODO.md for the remaining manual steps")
 
 
 if __name__ == "__main__":

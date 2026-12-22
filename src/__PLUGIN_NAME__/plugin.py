@@ -6,7 +6,7 @@ from Screens.MessageBox import MessageBox
 from Screens.Setup import Setup
 from Tools.Directories import resolveFilename, SCOPE_CURRENT_PLUGIN
 
-from . import _
+from . import PluginLanguageDomain, _
 
 PLUGIN_NAME = "__PLUGIN_NAME__"
 
@@ -21,11 +21,8 @@ config.plugins.__PLUGIN_NAME__.timeout = ConfigNumber(default=30)
 
 class __PLUGIN_NAME__Setup(Setup):
 	def __init__(self, session):
-		Setup.__init__(self, session, "__PLUGIN_NAME__", plugin="__PLUGIN_TYPE__/__PLUGIN_NAME__")
-
-	def keySave(self):
-		config.plugins.__PLUGIN_NAME__.save()
-		Setup.keySave(self)
+		# The language domain without a keyword: updatepot.sh searches the sources for its assignment.
+		Setup.__init__(self, session, "__PLUGIN_NAME__", "__PLUGIN_TYPE__/__PLUGIN_NAME__", PluginLanguageDomain)
 
 
 class __PLUGIN_NAME__:
@@ -67,22 +64,15 @@ class __PLUGIN_NAME__:
 	def openSetup(self):
 		self.session.openWithCallback(self._setupClosed, __PLUGIN_NAME__Setup)
 
-	def _setupClosed(self):
+	def _setupClosed(self, *args):  # Setup returns True when all menus are closed (long EXIT).
 		self.stop()
 		self.start()
-
-	def shutdown(self):
-		self.stop()
-		__PLUGIN_NAME__.instance = None
 
 
 def autostart(reason, session=None, **kwargs):
 	if reason == 0 and session is not None:
 		plugin = __PLUGIN_NAME__(session)
 		plugin.start()
-	elif reason == 1:
-		if __PLUGIN_NAME__.instance:
-			__PLUGIN_NAME__.instance.shutdown()
 
 
 def main(session, **kwargs):
@@ -96,7 +86,7 @@ def Plugins(**kwargs):
 	return [
 		PluginDescriptor(
 			name=PLUGIN_NAME,
-			description=_("__PLUGIN_NAME__ description"),
+			description=_("__PLUGIN_DESCRIPTION__"),
 			icon=resolveFilename(SCOPE_CURRENT_PLUGIN, "__PLUGIN_TYPE__/__PLUGIN_NAME__/plugin.png"),
 			where=PluginDescriptor.WHERE_PLUGINMENU,
 			fnc=main,
