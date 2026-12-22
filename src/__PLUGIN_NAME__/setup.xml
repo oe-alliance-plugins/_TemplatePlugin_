@@ -1,0 +1,7 @@
+<setupxml>
+	<setup key="__PLUGIN_NAME__" title="__PLUGIN_NAME__ settings">
+		<item level="0" text="Enable" description="Enable or disable the plugin.">config.plugins.__PLUGIN_NAME__.enabled</item>
+		<item level="0" text="Mode" description="Select how the plugin works.">config.plugins.__PLUGIN_NAME__.mode</item>
+		<item level="0" text="Timeout" description="Time in seconds until the plugin starts its work.">config.plugins.__PLUGIN_NAME__.timeout</item>
+	</setup>
+</setupxml>
